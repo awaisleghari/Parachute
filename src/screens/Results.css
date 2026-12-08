@@ -1,0 +1,44 @@
+/* Results: stylesheet copied verbatim from Results.dc.html. */
+.pr-btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 180ms ease,color 180ms ease}
+.pr-btn:active{transform:scale(.97)}
+@media (hover:hover){.pr-ink:hover{background:#221E5C}
+.pr-ghost:hover{background:rgba(18,16,58,.06)}
+}
+.pr-range{width:100%;height:44px;margin:0;accent-color:#FF4FA3;cursor:pointer}
+@keyframes pr-rise{from{opacity:0;transform:translateY(var(--rise,12px))}
+}
+.pr-rise{animation:pr-rise 650ms cubic-bezier(.23,1,.32,1) var(--d,0ms) both}
+@keyframes pr-grow{from{transform:scaleX(0)}
+}
+.pr-grow{transform-origin:left center;animation:pr-grow 600ms cubic-bezier(.23,1,.32,1) 250ms both}
+@keyframes pr-drop{0%{opacity:0;transform:translateY(-150px) rotate(-8deg)}
+60%{opacity:1;transform:translateY(6px) rotate(3deg)}
+80%{transform:translateY(-3px) rotate(-1deg)}
+100%{transform:translateY(0) rotate(0)}
+}
+.pr-drop{transform-origin:50% 100%;animation:pr-drop 1100ms cubic-bezier(.23,1,.32,1) 550ms both}
+@keyframes pr-wipe{from{clip-path:inset(0 100% 0 0)}
+to{clip-path:inset(0 0 0 0)}
+}
+.pr-wipe{animation:pr-wipe 450ms cubic-bezier(.65,0,.35,1) 1500ms both}
+@keyframes pr-fade{from{opacity:0}
+}
+.pr-fade{animation:pr-fade 400ms ease var(--d,0ms) both}
+.pr-ghostmark{transition:left 200ms cubic-bezier(.23,1,.32,1)}
+@keyframes pr-tab{from{opacity:0;transform:translateY(6px)}
+}
+.pr-tabpanel{animation:pr-tab 220ms cubic-bezier(.23,1,.32,1) both}
+.pr-wrap{container-type:inline-size}
+.pr-narrow{display:none}
+@container (max-width:760px){.pr-wide{display:none}
+.pr-narrow{display:flex}
+.pr-chart{height:150px !important}
+}
+@media (prefers-reduced-motion:reduce){.pr-rise,.pr-grow,.pr-drop,.pr-wipe,.pr-fade,.pr-tabpanel{animation:none}
+.pr-ghostmark{transition:none}
+}
+
+
+/* The offer marker sits in a 160px box centred on the offer. With an offer near either end of the chart on a narrow
+   screen that box pokes past the page edge (its label is already nudged back inside), so the sky section clips it. */
+.pr-sky{overflow-x:hidden;overflow-x:clip}

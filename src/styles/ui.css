@@ -1,0 +1,37 @@
+/* Toolbar kit (ui-), shared by the letter page, the brief page and the print view.
+   Copied verbatim from Letter.dc.html / Brief.dc.html, where both files carried the same rules. */
+.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:999px;font:inherit;font-size:15px;font-weight:650;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 180ms ease}
+.ui-btn:active{transform:scale(.97)}
+.ui-btn:disabled{cursor:wait;opacity:.7}
+.ui-btn:disabled:active{transform:none}
+.ui-primary{background:#12103A;color:#F7F6FF}
+.ui-secondary{background:#ECEBFB;color:#12103A}
+@media (hover:hover) and (pointer:fine){.ui-primary:hover{background:#221E5C}
+.ui-secondary:hover{background:#E1DFF7}
+}
+.ui-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:8px 8px 8px 16px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 0 rgba(18,16,58,.06),0 8px 24px rgba(18,16,58,.06)}
+.ui-actions{display:flex;gap:8px}
+.ui-switch{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:650;cursor:pointer;position:relative}
+.ui-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.ui-track{position:relative;width:40px;height:24px;border-radius:999px;background:#CFCDE8;transition:background-color 200ms ease;flex:0 0 auto}
+.ui-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(18,16,58,.25);transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.ui-switch input:checked + .ui-track{background:#12103A}
+.ui-switch input:checked + .ui-track .ui-thumb{transform:translateX(16px)}
+.ui-switch input:focus-visible + .ui-track{outline:3px solid #FF4FA3;outline-offset:3px}
+.ui-swap{display:inline-grid}
+.ui-swap > span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity 200ms ease,filter 200ms ease,transform 200ms cubic-bezier(.23,1,.32,1)}
+.ui-off{opacity:0;filter:blur(3px);transform:scale(.94)}
+@container (max-width:560px){.ui-bar{border-radius:24px;padding:12px}
+.ui-actions{flex:1 1 100%}
+.ui-actions > *{flex:1 1 0}
+}
+/* Not in the design (it stops at 390px): on the narrowest phones two buttons no longer fit side by side, so they stack. */
+@container (max-width:340px){.ui-actions{flex-wrap:wrap}
+.ui-actions > *{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.ui-thumb,.ui-track,.ui-swap > span{transition:none}
+}
+
+/* Off-screen copies that html2pdf turns into PDFs. html2pdf clones the element into its own page-wide box
+   (718px for A4 with 10mm margins), outside any container query, so PDF copies carry explicit rules. */
+.pdf-src{position:absolute;left:-10000px;top:0;width:718px;overflow:hidden;pointer-events:none}

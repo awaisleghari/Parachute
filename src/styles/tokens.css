@@ -1,0 +1,94 @@
+/*
+  Parachute redesign: design tokens.
+  Every value here is lifted from the design source (design-source/project/*.dc.html).
+  Import this file once, at the top of the app (see docs/02-architecture.md).
+  Do not invent new colours. If a value you need is missing, look it up in the
+  matching .dc.html file and add it here with the same name pattern.
+*/
+
+:root {
+  /* ── Sky: one colour per chapter, darkest at the top ───────────────── */
+  --sky-night:      #0F0B3C; /* landing hero top; intake step 0 band */
+  --sky-indigo:     #17124F; /* chapter 1, Where you worked */
+  --sky-cobalt:     #2430D8; /* chapter 2, How long, how old */
+  --sky-violet:     #5A3FE0; /* chapter 3, Pay and role */
+  --sky-periwinkle: #8FA2FF; /* chapter 4, How it ended */
+  --sky-ice:        #CFEAFF; /* chapter 5, The offer; results hero */
+  --sky-next:       #E6F8B8; /* the strip under the band on the last chapter */
+  --ground:         #C6F432; /* meadow: results range strip, landing CTA ground */
+
+  /* Intermediate bands used only by the calculating screen's sky column */
+  --band-1: #3E38DC;
+  --band-2: #7671F0;
+  --band-3: #AEC6FF;
+  --band-4: #DDF2E4;
+  --band-5: #D6F37A;
+
+  /* ── Accents ─────────────────────────────────────────────────────── */
+  --pink:        #FF4FA3; /* "you": your progress, your picks, your offer, focus ring */
+  --pink-ink:    #B0125E; /* text and strokes in the pink family: offer label, gap bracket */
+  --pink-ink-2:  #C2185B; /* rare: a second magenta for small text on pale pink */
+  --cobalt:      #2E3BFF; /* data: the court range bar and the court card */
+  --cobalt-ink:  #1D27B8; /* text in the cobalt family: midpoint label, info icon */
+  --lilac:       #B9A6FF; /* canopy gores, icons on dark */
+  --cyan:        #8FE3FF; /* canopy gore */
+
+  /* ── Neutrals ────────────────────────────────────────────────────── */
+  --ink:          #12103A; /* text on light; primary buttons on light */
+  --ink-hover:    #221E5C; /* primary button hover */
+  --ink-2:        #26235A; /* long-form body copy on light */
+  --ink-3:        #3B3870; /* secondary text, helper text, captions */
+  --ink-4:        #4A4775; /* tertiary text (landing footnotes) */
+  --paper:        #F7F6FF; /* page background; text on dark */
+  --white:        #FFFFFF; /* cards, the letter page */
+  --soft:         #ECEBFB; /* unselected choices, inputs, secondary buttons, letter backdrop */
+  --soft-hover:   #E1DFF7; /* secondary button hover */
+  --soft-2:       #F2F1FF; /* inner tiles, letter notes on narrow screens */
+  --track-off:    #CFCDE8; /* switch track when off */
+
+  /* Ink at fixed alphas (use these names, not ad-hoc rgba) */
+  --ink-a06: rgba(18,16,58,.06);
+  --ink-a07: rgba(18,16,58,.07);
+  --ink-a08: rgba(18,16,58,.08);
+  --ink-a10: rgba(18,16,58,.10);
+  --ink-a14: rgba(18,16,58,.14); /* disabled primary button background */
+  --ink-a16: rgba(18,16,58,.16);
+  --ink-a18: rgba(18,16,58,.18);
+  --ink-a22: rgba(18,16,58,.22);
+  --ink-a40: rgba(18,16,58,.40);
+  --ink-a55: rgba(18,16,58,.55); /* disabled primary button text */
+
+  /* Paper at fixed alphas, for text and lines on dark sky */
+  --paper-a10: rgba(247,246,255,.10);
+  --paper-a14: rgba(247,246,255,.14);
+  --paper-a18: rgba(247,246,255,.18);
+  --paper-a24: rgba(247,246,255,.24);
+  --paper-a50: rgba(247,246,255,.50);
+  --paper-a80: rgba(247,246,255,.80);
+  --paper-a86: rgba(247,246,255,.86);
+  --paper-a88: rgba(247,246,255,.88); /* sticky footer glass */
+
+  /* ── Type ────────────────────────────────────────────────────────── */
+  --font-display: 'Funnel Display', system-ui, sans-serif;
+  --font-body:    'Funnel Sans', 'Avenir Next', system-ui, sans-serif;
+
+  /* ── Radii (each has a job; do not unify them) ───────────────────── */
+  --r-pill:   999px; /* buttons, chips, switches, pills */
+  --r-chip:   12px;  /* year and month tiles, small inputs */
+  --r-choice: 16px;  /* 56px option buttons, fields */
+  --r-row:    18px;  /* two-line option rows, notes */
+  --r-tile:   20px;  /* reassurance tiles, inner stat tiles */
+  --r-card:   24px;  /* intake cards */
+  --r-panel:  28px;  /* results cards and panels */
+  --r-band:   32px;  /* the big lilac "Make your letter stronger" band */
+  --r-page:   10px;  /* the letter's paper corners */
+
+  /* ── Motion ──────────────────────────────────────────────────────── */
+  --ease-out:    cubic-bezier(.23, 1, .32, 1);    /* anything arriving, presses */
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);   /* things moving on screen: rail fill, rider, sky band */
+  --ease-draw:   cubic-bezier(.65, 0, .35, 1);    /* stroke draws and clip wipes */
+  --ease-fall:   cubic-bezier(.6, 0, .25, 1);     /* calculating screen's sky descent */
+
+  /* ── Focus ───────────────────────────────────────────────────────── */
+  --focus-ring: 3px solid var(--pink);
+}

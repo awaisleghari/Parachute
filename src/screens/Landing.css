@@ -1,0 +1,24 @@
+/* Landing: stylesheet copied verbatim from Main.dc.html. */
+.ph-btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 200ms ease,box-shadow 200ms ease}
+.ph-btn:active{transform:scale(.97)}
+@media (hover:hover){.ph-paper:hover{background:#FFFFFF;box-shadow:0 10px 30px rgba(8,6,40,.35)}
+.ph-ink:hover{background:#221E5C}
+.ph-u:hover{text-decoration-color:currentColor}
+}
+@keyframes ph-drop{from{opacity:0;transform:translateY(-80px) rotate(-6deg)}
+}
+@keyframes ph-sway{0%,100%{transform:rotate(0deg)}
+25%{transform:rotate(2deg)}
+75%{transform:rotate(-2deg)}
+}
+@keyframes ph-rise{from{opacity:0;transform:translateY(var(--rise,12px))}
+}
+@keyframes ph-fade{from{opacity:0}
+}
+.ph-drop{animation:ph-drop 1150ms cubic-bezier(.23,1,.32,1) both}
+.ph-sway{transform-origin:50% 8%;animation:ph-sway 9s ease-in-out 1150ms infinite}
+.ph-rise{animation:ph-rise 700ms cubic-bezier(.23,1,.32,1) var(--d,0ms) both}
+.ph-fade{animation:ph-fade 600ms ease var(--d,0ms) both}
+@media (prefers-reduced-motion:reduce){.ph-drop,.ph-sway,.ph-rise,.ph-fade{animation:none}
+}
+
