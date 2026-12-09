@@ -1,0 +1,16 @@
+// Cloudflare Workers settings. The site is a static build: `npm run build` writes it to ./dist
+// and Cloudflare serves that folder. Without this file, preview builds for branches and pull
+// requests fail with "Missing entry-point".
+{
+  "name": "parachute",
+  "compatibility_date": "2026-04-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    // Any address that is not a file falls back to index.html (the app is a single page).
+    "not_found_handling": "single-page-application"
+  }
+}
