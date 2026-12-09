@@ -1,0 +1,16 @@
+/* DECISION D1: one light theme only. The old theme switcher and dark mode are removed (docs/10). */
+/* Base styles shared by every screen. See design-handoff docs/02-architecture.md. */
+/* No global box-sizing rule: the design's measurements (for example the 720px intake column) are content-box,
+   which is the browser default. Elements that need border-box say so themselves. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; }
+a:hover { color: inherit; }
+:focus-visible { outline: var(--focus-ring); outline-offset: 3px; border-radius: 12px; }

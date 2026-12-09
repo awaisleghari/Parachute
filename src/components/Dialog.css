@@ -1,0 +1,26 @@
+/* Dialog: terms of use and the leave confirmation. Built to the spec in docs/03-components.md. */
+.pd{width:calc(100% - 32px);max-width:640px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);margin:auto;padding:0;border:0;border-radius:28px;background:#F7F6FF;color:#12103A;font-family:'Funnel Sans','Avenir Next',system-ui,sans-serif;overflow:hidden}
+.pd[open]{display:flex;flex-direction:column;animation:pd-in 200ms cubic-bezier(.23,1,.32,1) both}
+.pd-small{max-width:420px}
+.pd::backdrop{background:rgba(18,16,58,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:pd-fade 200ms ease both}
+.pd.pd-out{animation:pd-out 150ms ease both}
+.pd.pd-out::backdrop{animation:pd-fade 150ms ease reverse both}
+.pd-in{display:flex;flex-direction:column;gap:16px;min-height:0;padding:20px}
+.pd-h{margin:0;font-family:'Funnel Display',system-ui,sans-serif;font-size:26px;font-weight:700;line-height:1.1;letter-spacing:-0.01em}
+.pd-body{min-height:0;overflow-y:auto;font-size:16px;line-height:1.6;color:#26235A;overscroll-behavior:contain}
+.pd-body p{margin:0}
+.pd-pre{white-space:pre-line}
+.pd-actions{display:flex;flex-direction:column;gap:8px}
+.pd-actions .ui-btn{height:48px;font-size:16px;white-space:normal}
+@media (min-width:560px){.pd-in{padding:28px;gap:18px}
+.pd-actions{flex-direction:row;justify-content:flex-end}
+}
+@keyframes pd-in{from{opacity:0;transform:scale(.97)}
+}
+@keyframes pd-out{to{opacity:0;transform:scale(.97)}
+}
+@keyframes pd-fade{from{opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.pd[open]{animation:pd-fade 200ms ease both}
+.pd.pd-out{animation:pd-fade 150ms ease reverse both}
+}

@@ -1,0 +1,31 @@
+/* Letter: stylesheet copied verbatim from Letter.dc.html. */
+.pl-wrap{container-type:inline-size}
+
+.pl-page{display:flex;flex-direction:column;max-width:760px;margin:0 auto;width:100%}
+.pl-cell{position:relative;background:#FFFFFF;padding:0 22px 18px;font-size:16px;line-height:1.65}
+.pl-text{white-space:pre-line}
+.pl-first{padding-top:32px;border-radius:10px 10px 0 0}
+.pl-lastp{padding-bottom:36px;border-radius:0 0 10px 10px}
+.pl-note{display:flex;gap:10px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#F2F1FF;font-size:14px;line-height:1.5;color:#26235A}
+.pl-h1{margin:0;font-family:'Funnel Display',system-ui,sans-serif;font-weight:700;font-size:40px;letter-spacing:-0.025em;line-height:1}
+@keyframes pl-in{from{opacity:0;transform:translateY(-4px);filter:blur(2px)}
+}
+.pl-anim{animation:pl-in 240ms cubic-bezier(.23,1,.32,1) both}
+@container (min-width:760px){
+.pl-cell{padding:0 64px 22px;font-size:17px}
+.pl-first{padding-top:64px}
+.pl-lastp{padding-bottom:64px}
+.pl-h1{font-size:56px}
+}
+@container (min-width:1160px){
+.pl-page{margin:0}
+.pl-note{position:absolute;left:calc(100% + 40px);top:3px;width:320px;margin:0;padding:0;background:transparent}
+.pl-first .pl-note{top:67px}
+}
+@media (prefers-reduced-motion:reduce){.pl-anim{animation:none}
+}
+
+
+/* The letter as a PDF: the paragraphs only, no notes; the PDF's own margins replace the sheet padding. */
+.pl-pdf{max-width:none;margin:0;font-family:'Funnel Sans','Avenir Next',system-ui,sans-serif;color:#12103A}
+.pl-pdf .pl-cell{padding:0 0 18px;font-size:15px;border-radius:0}

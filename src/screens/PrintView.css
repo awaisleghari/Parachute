@@ -1,0 +1,42 @@
+/* Print / PDF view (pv-). Not drawn as its own screen in the design; restyled per docs/08:
+   white page, ink text, Funnel type, ink rules under headings, cobalt court figures, pink offer. */
+.pv-wrap{min-height:100vh;background:#ECEBFB;color:#12103A;font-family:'Funnel Sans','Avenir Next',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.pv-in{max-width:718px;margin:0 auto;padding:20px 20px 80px;display:flex;flex-direction:column;gap:20px}
+.pv-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pv-sheet{background:#FFFFFF;border-radius:10px;padding:24px;font-size:13px;line-height:1.6;color:#12103A}
+.pv-head{display:flex;flex-direction:column;gap:4px;margin:0 0 24px}
+.pv-head p{margin:0;font-size:12px;color:#3B3870}
+.pv-head .pv-title{color:#12103A;margin:0;font-family:'Funnel Display',system-ui,sans-serif;font-size:22px;font-weight:700;line-height:1.2}
+.pv-sec{margin:0 0 22px}
+.pv-h{margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid #12103A;font-family:'Funnel Display',system-ui,sans-serif;font-size:15px;font-weight:700;line-height:1.3}
+.pv-sub{margin:0 0 4px;font-size:13px;font-weight:700}
+.pv-row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid rgba(18,16,58,.12);font-variant-numeric:tabular-nums}
+.pv-row > span:first-child{color:#3B3870}
+.pv-row > span:last-child{max-width:60%;text-align:right;font-weight:650}
+.pv-court{color:#2E3BFF}
+.pv-offer{color:#B0125E}
+.pv-p{margin:0 0 6px;color:#26235A}
+.pv-verdict{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#CFEAFF}
+.pv-verdict strong{display:block;font-size:20px;font-weight:700;line-height:1.2;margin:0 0 4px}
+.pv-verdict p{margin:0;color:#26235A}
+.pv-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+/* Real borders, not inset shadows: html2canvas draws inset shadows as thick grey bands in the PDF. */
+.pv-card{padding:11px 13px;border-radius:12px;border:1px solid rgba(18,16,58,.12)}
+.pv-card p{margin:0;font-size:12px;color:#3B3870}
+.pv-card .pv-big{font-family:'Funnel Display',system-ui,sans-serif;font-size:20px;font-weight:650;line-height:1.3;color:#12103A;font-variant-numeric:tabular-nums}
+.pv-card .pv-big.pv-court{color:#2E3BFF}
+.pv-chart{position:relative;height:38px;margin:4px 7px 10px}
+.pv-chart > div{position:absolute;box-sizing:border-box}
+.pv-key{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid rgba(18,16,58,.12);font-variant-numeric:tabular-nums}
+.pv-key > span:nth-child(2){flex:1 1 auto;color:#3B3870}
+.pv-key > span:last-child{font-weight:650}
+.pv-sw{flex:0 0 auto;width:12px;height:12px;border-radius:3px}
+.pv-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.pv-three > div{padding:11px 7px;border-radius:12px;text-align:center;border:1px solid rgba(18,16,58,.12)}
+.pv-three > div.pv-main{background:#12103A;color:#F7F6FF;border-color:#12103A}
+.pv-three p{margin:0;font-size:12px}
+.pv-three .pv-big{font-family:'Funnel Display',system-ui,sans-serif;font-size:18px;font-weight:650;line-height:1.3}
+.pv-docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:4px 24px}
+.pv-doc{display:flex;align-items:center;gap:8px;color:#26235A}
+.pv-box{flex:0 0 auto;width:10px;height:10px;border:1.5px solid #12103A;border-radius:2px}
+.pv-foot{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(18,16,58,.12);font-size:11px;line-height:1.5;color:#3B3870}

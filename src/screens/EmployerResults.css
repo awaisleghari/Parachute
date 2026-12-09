@@ -1,0 +1,14 @@
+/* EmployerResults: stylesheet copied verbatim from Employer.dc.html. */
+.pe-btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 180ms ease,color 180ms ease}
+.pe-btn:active{transform:scale(.98)}
+@media (hover:hover){.pe-paper:hover{background:#FFFFFF}
+}
+@keyframes pe-rise{from{opacity:0;transform:translateY(var(--rise,12px))}
+}
+.pe-rise{animation:pe-rise 650ms cubic-bezier(.23,1,.32,1) var(--d,0ms) both}
+@keyframes pe-swap{from{opacity:0;transform:translateY(4px);filter:blur(2px)}
+}
+.pe-swap{animation:pe-swap 220ms cubic-bezier(.23,1,.32,1) both}
+@media (prefers-reduced-motion:reduce){.pe-rise,.pe-swap{animation:none}
+}
+

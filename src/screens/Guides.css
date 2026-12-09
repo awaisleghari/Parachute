@@ -1,0 +1,13 @@
+/* Guides: stylesheet copied verbatim from Guides.dc.html. */
+.pg-btn{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 180ms ease,color 180ms ease}
+.pg-btn:active{transform:scale(.97)}
+@media (hover:hover){.pg-ink:hover{background:#221E5C}
+}
+.pg-bar{transition:width 420ms cubic-bezier(.23,1,.32,1)}
+@keyframes pg-swap{from{opacity:0;transform:translateY(6px)}
+}
+.pg-swap{animation:pg-swap 260ms cubic-bezier(.23,1,.32,1) both}
+@media (prefers-reduced-motion:reduce){.pg-bar{transition:none}
+.pg-swap{animation:none}
+}
+
