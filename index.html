@@ -4,7 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Parachute | Before you sign anything, find out what you’re owed</title>
-    <meta name="description" content="Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and drafts the letter that asks for it." />
+    <!-- The three descriptions below (here, og:description, twitter:description) are worded to match the
+         switch in src/lib/features.js, which also keeps the alternative wording. -->
+    <meta name="description" content="Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and how your offer measures up." />
     <meta name="theme-color" content="#0F0B3C" />
     <link rel="canonical" href="https://useparachute.ca/" />
     <!-- Open Graph (link previews on LinkedIn, Facebook, iMessage, Slack, WhatsApp) -->
@@ -13,7 +15,7 @@
     <meta property="og:site_name" content="Parachute" />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:title" content="Parachute | Before you sign anything, find out what you’re owed" />
-    <meta property="og:description" content="Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and drafts the letter that asks for it." />
+    <meta property="og:description" content="Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and how your offer measures up." />
     <meta property="og:image" content="https://useparachute.ca/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -22,7 +24,7 @@
     <!-- Twitter / X card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Parachute | Before you sign anything, find out what you’re owed" />
-    <meta name="twitter:description" content="Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and drafts the letter that asks for it." />
+    <meta name="twitter:description" content="Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and how your offer measures up." />
     <meta name="twitter:image" content="https://useparachute.ca/og-image.png" />
     <meta name="twitter:image:alt" content="Parachute. Before you sign anything, find out what you’re owed. A striped parachute carrying a small figure against a dark blue sky." />
     <!-- Icons: the parachute mark. SVG for modern browsers, .ico and PNG as fallbacks. -->
@@ -47,7 +49,10 @@
       })(window, document, "clarity", "script", "w3pgex2zjj");
     </script>
   </head>
-  <body>
+  <!-- data-clarity-mask: Microsoft Clarity hides all text on the site in its recordings unless a screen opts
+       out (the home page and the province guides do, with data-clarity-unmask; they show nothing a visitor
+       entered). Every screen that shows someone's answers or results is therefore masked by default. -->
+  <body data-clarity-mask="true">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

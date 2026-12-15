@@ -5,6 +5,7 @@
     step  -1 landing · 0 "Before we start" · 1..N intake chapters · N+1 results
           (N is 5 for employees and 6 for employers)
     view  on the results step: results · letter · brief · print
+          (the letter view is only reachable while FEATURES.letter is on; see src/lib/features.js)
     page  main · guides
   The legal logic lives in src/logic and is not touched here.
 */
@@ -12,6 +13,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { EMPTY, PROVS, ROLES, TERMS } from './logic/data.js';
 import { calc } from './logic/calc.js';
 import { trk } from './lib/actions.js';
+import { FEATURES } from './lib/features.js';
+import { liveTerms } from './lib/presentation.js';
 import Dialog from './components/Dialog.jsx';
 import Landing from './screens/Landing.jsx';
 import Guides from './screens/Guides.jsx';
@@ -46,6 +49,8 @@ function settle(nav, d, mode, ui) {
   const step = Math.min(Math.floor(nav.step), furthest(d, mode, ui.agreed));
   let view = step === n + 1 && VIEWS.includes(nav.view) ? nav.view : 'results';
   if (mode === 'employer' && (view === 'letter' || view === 'brief')) view = 'results';
+  // A tab that was left on the letter before it was switched off lands on the results instead.
+  if (view === 'letter' && !FEATURES.letter) view = 'results';
   return { step, view, page };
 }
 
@@ -161,7 +166,8 @@ export default function App() {
     trk('step_completed', { step: step + 1, mode });
     if (step < n) { go({ step: step + 1 }); return; }
     // Last chapter: the answers are complete, so calc() runs now and the calculating screen plays over it.
-    trk('analysis_completed', { province: d.province, mode });
+    // Only that an analysis finished, and for which side. None of the answers go with it.
+    trk('analysis_completed', { mode });
     go({ step: n + 1, view: 'results' });
     setCalculating(true);
   }
@@ -191,7 +197,7 @@ export default function App() {
     screen = <PrintView r={res} d={d} mode={mode} onBack={() => go({ view: 'results' })} />;
   } else if (mode === 'employer') {
     screen = <EmployerResults r={res} d={d} onLogo={askLeave} onReset={reset} onPdf={() => go({ view: 'print' })} />;
-  } else if (view === 'letter') {
+  } else if (view === 'letter' && FEATURES.letter) {
     screen = <Letter r={res} notes={ui.letterNotes} onNotes={(v) => patchUi({ letterNotes: v })} onBack={() => go({ view: 'results' })} onLogo={askLeave} />;
   } else if (view === 'brief') {
     screen = <Brief r={res} ui={ui} patchUi={patchUi} onBack={() => go({ view: 'results' })} onLogo={askLeave} />;
@@ -201,7 +207,7 @@ export default function App() {
         r={res} d={d} patch={patch} ui={ui}
         onLogo={askLeave} onReset={reset}
         onPdf={() => go({ view: 'print' })}
-        onLetter={() => go({ view: 'letter' })}
+        onLetter={FEATURES.letter ? () => go({ view: 'letter' }) : undefined}
         onBrief={() => go({ view: 'brief' })}
       />
     );
@@ -211,7 +217,7 @@ export default function App() {
     <>
       {screen}
       {dialog === 'terms' && (
-        <Dialog title="Terms of Use & Disclaimer" pre onClose={() => setDialog(null)} actions={[{ label: 'Close', primary: true }]}>{TERMS}</Dialog>
+        <Dialog title="Terms of Use & Disclaimer" pre onClose={() => setDialog(null)} actions={[{ label: 'Close', primary: true }]}>{liveTerms(TERMS)}</Dialog>
       )}
       {dialog === 'leave' && (
         <Dialog title="Leave this analysis?" small onClose={() => setDialog(null)} actions={[{ label: 'Stay here' }, { label: 'Go to the home page', primary: true, onClick: reset }]}>

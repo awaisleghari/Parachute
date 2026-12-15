@@ -8,7 +8,9 @@
 */
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './Intake.css';
+import { ParachuteMark, ParachuteFigure } from '../components/Parachute.jsx';
 import { PROVS, BENS } from '../logic/data.js';
+import { FEATURES } from '../lib/features.js';
 import { PLACES, tenureFromD, tenureToD, tenureLabel, startFromTenure, tenureFromStart } from '../lib/presentation.js';
 
 const INK = '#12103A', PAPER = '#F7F6FF', SOFT = '#ECEBFB', PINK = '#FF4FA3';
@@ -67,7 +69,7 @@ const COPY = {
       ['mgmt', 'Manager or senior leader', 'You manage people or a department and help set budgets and strategy.'],
       ['exec', 'Executive', 'You report to the CEO or the board and own a major part of the business.']
     ],
-    titleLabel: 'Job title, for your letter',
+    titleLabel: FEATURES.letter ? 'Job title, for your letter' : 'Job title',
     h4: 'How did it end?', lede4: 'Pick what they told you, even if you don’t agree with it. If they gave a reason in writing, go with that.',
     reasons: [
       ['wc', 'Let go without a reason', 'They didn’t say why, or said it wasn’t about you.'],
@@ -433,7 +435,9 @@ export default function Intake({ mode, step, dir, d, patch, ui, patchUi, calcula
               <input className="pi-num" type="number" inputMode="numeric" min="1" max="90" aria-label="Days left to decide" value={d.deadlineDays} onChange={(e) => { const n = num(e.target.value); patch({ deadlineDays: n ? String(Math.min(90, n)) : '' }); }} style={{ width: '48px', border: '0', outline: '0', background: 'transparent', font: 'inherit', fontSize: '20px', fontWeight: '650', color: '#12103A', textAlign: 'center' }} />
             </label>
           </div>
-          {!E && days > 0 && days <= 14 && <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#3B3870' }}>{days <= 7 ? 'That’s very little time for a decision this size. Your letter will ask for more.' : 'That’s tight. Your letter will ask for more time.'}</p>}
+          {!E && days > 0 && days <= 14 && <p style={{ margin: '0', fontSize: '15px', lineHeight: '1.45', color: '#3B3870' }}>{FEATURES.letter
+            ? (days <= 7 ? 'That’s very little time for a decision this size. Your letter will ask for more.' : 'That’s tight. Your letter will ask for more time.')
+            : (days <= 7 ? 'That’s very little time for a decision this size. You can ask for more.' : 'That’s tight. You can ask for more time.')}</p>}
         </>
       )}
     </Question>
@@ -473,15 +477,7 @@ export default function Intake({ mode, step, dir, d, patch, ui, patchUi, calcula
           </div></div>
           <div className="pc-chute">
             <div className="pc-touch">
-              <svg className="pc-swing" viewBox="-20 -20 440 460" style={{ display: 'block', width: '100%', height: 'auto', overflow: 'visible' }} aria-hidden="true">
-                <defs><clipPath id="domeC"><path d="M0 130 C0 52 88 0 200 0 C312 0 400 52 400 130 Q375 112 350 130 Q325 112 300 130 Q275 112 250 130 Q225 112 200 130 Q175 112 150 130 Q125 112 100 130 Q75 112 50 130 Q25 112 0 130Z"></path></clipPath></defs>
-                <g stroke="#12103A" strokeWidth="1.6" opacity=".55"><line x1="0" y1="130" x2="191" y2="338"></line><line x1="50" y1="130" x2="191" y2="338"></line><line x1="100" y1="130" x2="192" y2="338"></line><line x1="150" y1="130" x2="193" y2="338"></line><line x1="250" y1="130" x2="207" y2="338"></line><line x1="300" y1="130" x2="208" y2="338"></line><line x1="350" y1="130" x2="209" y2="338"></line><line x1="400" y1="130" x2="209" y2="338"></line></g>
-                <g clipPath="url(#domeC)"><polygon points="200,-90 0,140 50,140" fill="#FF4FA3"></polygon><polygon points="200,-90 50,140 100,140" fill="#F7F6FF"></polygon><polygon points="200,-90 100,140 150,140" fill="#B9A6FF"></polygon><polygon points="200,-90 150,140 200,140" fill="#8FE3FF"></polygon><polygon points="200,-90 200,140 250,140" fill="#C6F432"></polygon><polygon points="200,-90 250,140 300,140" fill="#FF4FA3"></polygon><polygon points="200,-90 300,140 350,140" fill="#F7F6FF"></polygon><polygon points="200,-90 350,140 400,140" fill="#B9A6FF"></polygon></g>
-                <path d="M188 352 L176 330 M212 352 L224 330" stroke="#12103A" strokeWidth="5" strokeLinecap="round"></path>
-                <circle cx="200" cy="334" r="11" fill="#12103A"></circle>
-                <rect x="187" y="347" width="26" height="42" rx="13" fill="#FF4FA3"></rect>
-                <path d="M195 386 L189 414 M205 386 L212 413" stroke="#12103A" strokeWidth="5" strokeLinecap="round"></path>
-              </svg>
+              <ParachuteFigure className="pc-swing" ink="#12103A" shade outline style={{ display: 'block', width: '100%', height: 'auto' }} />
             </div>
             <div className="pc-shadow" aria-hidden="true" style={{ width: '80px', height: '10px', margin: '-14px auto 0', borderRadius: '50%', background: 'rgba(18,16,58,.22)' }}></div>
           </div>
@@ -502,7 +498,7 @@ export default function Intake({ mode, step, dir, d, patch, ui, patchUi, calcula
           <div className="pi-band-in">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '44px' }}>
               <a href="#home" onClick={(e) => { e.preventDefault(); onLogo(); }} style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', textDecoration: 'none' }}>
-                <svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="lgI"><path d="M2 18 C2 8 10 2 20 2 C30 2 38 8 38 18 Q33.5 15 29 18 Q24.5 15 20 18 Q15.5 15 11 18 Q6.5 15 2 18Z"></path></clipPath></defs><g clipPath="url(#lgI)"><polygon points="20,-12 0,20 11,20" fill="#FF4FA3"></polygon><polygon points="20,-12 11,20 20,20" fill="#F7F6FF"></polygon><polygon points="20,-12 20,20 29,20" fill="#C6F432"></polygon><polygon points="20,-12 29,20 40,20" fill="#B9A6FF"></polygon></g><path d="M2 18 L20 33 L38 18 M11 18 L20 33 L29 18" stroke="currentColor" strokeWidth="1.2" fill="none" opacity=".6"></path><circle cx="20" cy="35" r="3" fill="currentColor"></circle></svg>
+                <ParachuteMark size={26} />
                 <span style={{ fontFamily: DISPLAY, fontSize: '19px', fontWeight: '650' }}>Parachute</span>
               </a>
               {showSoFar && (
@@ -517,12 +513,7 @@ export default function Intake({ mode, step, dir, d, patch, ui, patchUi, calcula
               <div className="pi-line" style={{ left: inset, right: inset, background: light ? 'rgba(18,16,58,.18)' : 'rgba(247,246,255,.24)' }}></div>
               <div className="pi-fill" style={{ left: inset, right: inset, transform: `scaleX(${fill})` }}></div>
               <div className="pi-rider" style={{ transform: `translate(${riderX}%, ${riderY}px)` }}>
-                <svg className="pi-sway" width="56" height="64" viewBox="-20 -20 440 460" aria-hidden="true" style={{ position: 'absolute', left: '-28px', top: '2px', overflow: 'visible' }}>
-                  <defs><clipPath id="domeI"><path d="M0 130 C0 52 88 0 200 0 C312 0 400 52 400 130 Q375 112 350 130 Q325 112 300 130 Q275 112 250 130 Q225 112 200 130 Q175 112 150 130 Q125 112 100 130 Q75 112 50 130 Q25 112 0 130Z"></path></clipPath></defs>
-                  <g stroke="currentColor" strokeWidth="10" opacity=".6"><line x1="0" y1="130" x2="192" y2="338"></line><line x1="400" y1="130" x2="208" y2="338"></line></g>
-                  <g clipPath="url(#domeI)"><polygon points="200,-90 0,140 50,140" fill="#FF4FA3"></polygon><polygon points="200,-90 50,140 100,140" fill="#F7F6FF"></polygon><polygon points="200,-90 100,140 150,140" fill="#B9A6FF"></polygon><polygon points="200,-90 150,140 200,140" fill="#8FE3FF"></polygon><polygon points="200,-90 200,140 250,140" fill="#C6F432"></polygon><polygon points="200,-90 250,140 300,140" fill="#FF4FA3"></polygon><polygon points="200,-90 300,140 350,140" fill="#F7F6FF"></polygon><polygon points="200,-90 350,140 400,140" fill="#B9A6FF"></polygon></g>
-                  <circle cx="200" cy="350" r="34" fill="currentColor"></circle>
-                </svg>
+                <ParachuteFigure rider className="pi-sway" width="56" height="64" style={{ position: 'absolute', left: '-28px', top: '2px' }} />
               </div>
               <ol className="pi-stops" style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}>
                 {rail.map((r) => (

@@ -4,6 +4,9 @@
 */
 import React, { useState } from 'react';
 import './Guides.css';
+import AnalyticsNote from '../components/AnalyticsNote.jsx';
+import { FEATURES } from '../lib/features.js';
+import { ParachuteMark } from '../components/Parachute.jsx';
 import { GUIDE_DATA } from '../logic/data.js';
 
 const go = (fn) => (e) => { e.preventDefault(); fn(); };
@@ -18,12 +21,12 @@ export default function Guides({ onHome, onStart }) {
   const rows = g.table.map(([tenure, notice]) => ({ tenure, notice, width: Math.max(0, (weeks(notice) / 8) * 72) + '%' }));
   const hasSections = sections.length > 0, noSections = sections.length === 0;
   return (
-<div style={{ fontFamily: "'Funnel Sans', 'Avenir Next', system-ui, sans-serif", color: "#12103A", background: "#F7F6FF", WebkitFontSmoothing: "antialiased" }}>
+<div data-clarity-unmask="true" style={{ fontFamily: "'Funnel Sans', 'Avenir Next', system-ui, sans-serif", color: "#12103A", background: "#F7F6FF", WebkitFontSmoothing: "antialiased" }}>
 
 <section style={{ background: "#8FA2FF" }}>
 <header style={{ maxWidth: "1280px", margin: "0 auto", padding: "24px 32px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
 <a href="#home" onClick={go(onHome)} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "8px 0", margin: "-8px 0", textDecoration: "none" }}>
-<svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="lgG"><path d="M2 18 C2 8 10 2 20 2 C30 2 38 8 38 18 Q33.5 15 29 18 Q24.5 15 20 18 Q15.5 15 11 18 Q6.5 15 2 18Z"></path></clipPath></defs><g clipPath="url(#lgG)"><polygon points="20,-12 0,20 11,20" fill="#FF4FA3"></polygon><polygon points="20,-12 11,20 20,20" fill="#F7F6FF"></polygon><polygon points="20,-12 20,20 29,20" fill="#C6F432"></polygon><polygon points="20,-12 29,20 40,20" fill="#2E3BFF"></polygon></g><path d="M2 18 L20 33 L38 18 M11 18 L20 33 L29 18" stroke="#12103A" strokeWidth="1.2" fill="none" opacity=".55"></path><circle cx="20" cy="35" r="3" fill="#12103A"></circle></svg>
+<ParachuteMark size={28} />
 <span style={{ fontFamily: "'Funnel Display', system-ui, sans-serif", fontSize: "21px", fontWeight: "650" }}>Parachute</span>
 </a>
 <a href="#start" onClick={go(onStart)} className="pg-btn pg-ink" style={{ display: "inline-flex", alignItems: "center", minHeight: "48px", padding: "0 22px", borderRadius: "999px", background: "#12103A", color: "#F7F6FF", fontSize: "16px", fontWeight: "650", textDecoration: "none" }}>Work out what I’m owed</a>
@@ -93,11 +96,14 @@ export default function Guides({ onHome, onStart }) {
 <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "72px 32px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "24px 48px" }}>
 <div style={{ flex: "1 1 520px", minWidth: "0", display: "flex", flexDirection: "column", gap: "12px" }}>
 <h2 style={{ margin: "0", fontFamily: "'Funnel Display', system-ui, sans-serif", fontSize: "44px", fontWeight: "700", letterSpacing: "-0.02em", lineHeight: "1" }}>See your own number</h2>
-<p style={{ margin: "0", fontSize: "18px", lineHeight: "1.55" }}>The minimum, the court range and a letter, in a few minutes. Free, and nothing leaves your browser.</p>
+<p style={{ margin: "0", fontSize: "18px", lineHeight: "1.55" }}>{FEATURES.letter ? 'The minimum, the court range and a letter, in a few minutes.' : 'The minimum, the court range and a brief for your lawyer, in a few minutes.'} Free, and your answers stay in your browser.</p>
 </div>
 <a href="#start" onClick={go(onStart)} className="pg-btn pg-ink" style={{ display: "inline-flex", alignItems: "center", minHeight: "60px", padding: "0 32px", borderRadius: "999px", background: "#12103A", color: "#F7F6FF", fontSize: "18px", fontWeight: "650", textDecoration: "none" }}>Work out what I’m owed</a>
 </div>
-<p style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 32px 48px", fontSize: "14px", lineHeight: "1.6" }}>General information, not legal advice. Employment law changes; speak to a lawyer where you worked before you decide anything.</p>
+<div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 32px 48px", display: "flex", flexDirection: "column", gap: "10px", fontSize: "14px", lineHeight: "1.6" }}>
+<p style={{ margin: "0" }}>General information, not legal advice. Employment law changes; speak to a lawyer where you worked before you decide anything.</p>
+<AnalyticsNote style={{ maxWidth: "62em" }} />
+</div>
 </section>
 </div>
   );

@@ -4,6 +4,8 @@
 */
 import React, { useState } from 'react';
 import './EmployerResults.css';
+import AnalyticsNote from '../components/AnalyticsNote.jsx';
+import { ParachuteMark } from '../components/Parachute.jsx';
 import { money, tenureFromD, tenureLabel, placeContext, heroLine, offerCase } from '../lib/presentation.js';
 
 const DISPLAY = "'Funnel Display', system-ui, sans-serif";
@@ -84,7 +86,7 @@ export default function EmployerResults({ r, d, onLogo, onReset, onPdf }) {
         <header style={{ maxWidth: '1280px', margin: '0 auto', padding: '24px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <a href="#home" onClick={(e) => { e.preventDefault(); onLogo(); }} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 0', margin: '-8px 0', textDecoration: 'none', color: '#F7F6FF' }}>
-              <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="lgE"><path d="M2 18 C2 8 10 2 20 2 C30 2 38 8 38 18 Q33.5 15 29 18 Q24.5 15 20 18 Q15.5 15 11 18 Q6.5 15 2 18Z"></path></clipPath></defs><g clipPath="url(#lgE)"><polygon points="20,-12 0,20 11,20" fill="#FF4FA3"></polygon><polygon points="20,-12 11,20 20,20" fill="#F7F6FF"></polygon><polygon points="20,-12 20,20 29,20" fill="#C6F432"></polygon><polygon points="20,-12 29,20 40,20" fill="#B9A6FF"></polygon></g><path d="M2 18 L20 33 L38 18 M11 18 L20 33 L29 18" stroke="#F7F6FF" strokeWidth="1.2" fill="none" opacity=".65"></path><circle cx="20" cy="35" r="3" fill="#F7F6FF"></circle></svg>
+              <ParachuteMark size={28} />
               <span style={{ fontFamily: DISPLAY, fontSize: '21px', fontWeight: '650' }}>Parachute</span>
             </a>
             <span style={{ padding: '6px 12px', borderRadius: '999px', background: 'rgba(247,246,255,.16)', fontSize: '14px' }}>Employer view</span>
@@ -163,8 +165,9 @@ export default function EmployerResults({ r, d, onLogo, onReset, onPdf }) {
         </div>
       </section>
 
-      <footer style={{ maxWidth: '1280px', margin: '0 auto', padding: '56px 32px 72px' }}>
+      <footer style={{ maxWidth: '1280px', margin: '0 auto', padding: '56px 32px 72px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <p style={{ margin: '0', maxWidth: '52em', fontSize: '14px', lineHeight: '1.6', color: '#3B3870' }}>General information, not legal advice. Have employment counsel review the package and the release before you present them.</p>
+        <AnalyticsNote style={{ maxWidth: '52em', fontSize: '14px', lineHeight: '1.6', color: '#3B3870' }} />
       </footer>
     </div>
   );

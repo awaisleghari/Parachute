@@ -9,6 +9,8 @@
   Money formatting matches the design: "$36,923" (en-CA, no cents).
 */
 
+import { FEATURES } from './features.js';
+
 export const money = (n) => '$' + new Intl.NumberFormat('en-CA').format(Math.round(n));
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const monthsWord = (m) => (m === 1 ? '1 month' : m + ' months');
@@ -72,7 +74,8 @@ export function heroLine(r, ctx) {
   return who.join(' ');
 }
 
-export function verdict(r, ctx) {
+// `letter`: whether the letter is offered (src/lib/features.js). Two of the paragraphs mention it.
+export function verdict(r, ctx, letter = FEATURES.letter) {
   const c = offerCase(r);
   const gap = r.off !== null ? r.cMA - r.off : 0;
   const off = r.off !== null ? 'You were offered ' + money(r.off) + ', about ' + r.offMo + ' months of pay.' : '';
@@ -96,7 +99,7 @@ export function verdict(r, ctx) {
     case 'atMidpoint':
       return {
         headline: 'Their offer is close to what a court would likely award.',
-        body: off + ' A court would likely give ' + range + ', with ' + monthsWord(r.cM) + ' in the middle. The number holds up, so your letter asks for the extras instead: benefits, bonus, a reference.'
+        body: off + ' A court would likely give ' + range + ', with ' + monthsWord(r.cM) + ' in the middle. ' + (letter ? 'The number holds up, so your letter asks for the extras instead: benefits, bonus, a reference.' : 'The number holds up, so the room left is in the extras: benefits, bonus, a reference.')
       };
     case 'aboveRange':
       return {
@@ -106,7 +109,7 @@ export function verdict(r, ctx) {
     default:
       return {
         headline: 'A court would likely award you ' + money(r.cLA) + ' to ' + money(r.cHA) + '.',
-        body: 'That’s ' + range + ' of pay. The legal minimum in ' + ctx.provinceName + ' is ' + money(r.esaAmt) + '. Your letter sets out this range before they name a number, so their first offer is measured against it.'
+        body: 'That’s ' + range + ' of pay. The legal minimum in ' + ctx.provinceName + ' is ' + money(r.esaAmt) + '. ' + (letter ? 'Your letter sets out this range before they name a number, so their first offer is measured against it.' : 'Knowing this range before they name a number gives you something to measure their first offer against.')
       };
   }
 }
@@ -157,27 +160,67 @@ const TONE = {
 };
 export const toneChip = (email) => TONE[email.tone].chip;
 
+// `email` is buildEmail(r) when the letter is offered, and null when it is not (src/lib/features.js).
+// Without it, steps 1 and 2 make the same points without pointing at a letter.
 export function nextSteps(r, email, roi) {
   const days = parseInt(r.dlDays, 10) || 0;
   let one;
   if (r.sr) one = { title: 'Call a lawyer this week', body: 'You’ve signed a release. That can sometimes be undone, but timing matters. Take the brief to a lawyer as soon as you can.' };
-  else if (r.dl && days && days <= 7) one = { title: 'Don’t sign this week', body: 'They gave you ' + plural(days, 'day') + '. That’s very little for a decision this size. Ask for more time in writing; your letter already does.' };
+  else if (r.dl && days && days <= 7) one = { title: 'Don’t sign this week', body: 'They gave you ' + plural(days, 'day') + '. That’s very little for a decision this size. ' + (email ? 'Ask for more time in writing; your letter already does.' : 'You can ask for more time, and it’s best to ask in writing.') };
   else if (r.dl) one = { title: 'Don’t sign yet', body: (days ? 'You have ' + plural(days, 'day') + '. ' : '') + 'Use the time. Nothing needs signing until you’ve sent your reply and heard back.' };
-  else one = { title: 'Don’t sign yet', body: 'There’s no deadline, so take the time. Nothing needs signing until you’ve had an answer to your letter.' };
+  else one = { title: 'Don’t sign yet', body: 'There’s no deadline, so take the time. ' + (email ? 'Nothing needs signing until you’ve had an answer to your letter.' : 'Nothing needs signing until you’re sure what the offer is worth.') };
 
   let two;
-  switch (email.tone) {
-    case 'aggressive': two = { title: 'Send a counter-offer', body: 'Your letter points out the offer is below the law and asks for ' + r.cH + ' months, ' + money(r.cHA) + '. The tone is assertive, because the offer breaks the minimum.' }; break;
-    case 'firm': two = { title: 'Send a counter-offer', body: 'Your letter asks for ' + r.cM + ' months, ' + money(r.cMA) + '. The tone is firm, because the gap is wide.' }; break;
-    case 'measured': two = { title: 'Send a counter-offer', body: 'Your letter asks for ' + r.cM + ' months, ' + money(r.cMA) + '. The tone is measured, because you’re close.' }; break;
-    case 'strategic': two = { title: 'Ask for the extras', body: 'The number holds up, so your letter doesn’t argue it. It asks for benefits, bonus, vacation pay and a reference instead.' }; break;
-    default: two = { title: 'Set your number first', body: 'Your letter tells them what a fair package looks like before they make an offer: ' + r.cM + ' months, ' + money(r.cMA) + '.' };
+  if (email) {
+    switch (email.tone) {
+      case 'aggressive': two = { title: 'Send a counter-offer', body: 'Your letter points out the offer is below the law and asks for ' + r.cH + ' months, ' + money(r.cHA) + '. The tone is assertive, because the offer breaks the minimum.' }; break;
+      case 'firm': two = { title: 'Send a counter-offer', body: 'Your letter asks for ' + r.cM + ' months, ' + money(r.cMA) + '. The tone is firm, because the gap is wide.' }; break;
+      case 'measured': two = { title: 'Send a counter-offer', body: 'Your letter asks for ' + r.cM + ' months, ' + money(r.cMA) + '. The tone is measured, because you’re close.' }; break;
+      case 'strategic': two = { title: 'Ask for the extras', body: 'The number holds up, so your letter doesn’t argue it. It asks for benefits, bonus, vacation pay and a reference instead.' }; break;
+      default: two = { title: 'Set your number first', body: 'Your letter tells them what a fair package looks like before they make an offer: ' + r.cM + ' months, ' + money(r.cMA) + '.' };
+    }
+  } else {
+    const gap = r.off !== null ? money(r.cMA - r.off) : '';
+    switch (offerCase(r)) {
+      case 'belowMinimum': two = { title: 'Know where the floor is', body: 'The offer is below the legal minimum of ' + money(r.esaAmt) + ', and that minimum can’t be signed away. The strategy notes below set out where a reply can start.' }; break;
+      case 'belowRange': two = { title: 'Plan your reply', body: 'The gap to the court midpoint is ' + gap + '. The strategy notes below set out where to open, what to aim for, and the point to think hard below.' }; break;
+      case 'belowMidpoint': two = { title: 'Plan your reply', body: 'You’re inside the court range, ' + gap + ' under its midpoint. The strategy notes below set out what to aim for and which extras to raise.' }; break;
+      case 'none': two = { title: 'Know your range first', body: 'They haven’t named a number yet. A court would likely award ' + r.cL + ' to ' + r.cH + ' months, with ' + monthsWord(r.cM) + ', ' + money(r.cMA) + ', in the middle. Have that range in mind before they do.' }; break;
+      default: two = { title: 'Look at the extras', body: 'The number holds up, so the room left is in the extras: benefits, bonus, vacation pay and a reference. The strategy notes below go through them.' };
+    }
   }
 
   const three = roi
     ? { title: 'Have a lawyer look before you agree', body: 'On a gap this size, a lawyer can often recover more than their fee. Many offer a free first call. Send them the brief so you don’t pay for intake.' }
     : { title: 'Have a lawyer look before you agree', body: 'A lawyer can check the release and the details before you sign. Send them the brief so the first call starts with your case.' };
   return [one, two, three];
+}
+
+/* ── Wording that changes while the letter is switched off ───────────── */
+
+/*
+  The strategy memo (buildMemo) and the Terms of Use (TERMS) are the owner's drafting and live in
+  src/logic, which is never edited. Both mention the letter in a few places. While the letter is
+  switched off, these two functions take those mentions out of the copy that is shown and copied;
+  the originals stay as written and come back on their own when the switch is turned on.
+  Each entry is [the original wording, what is shown instead].
+*/
+const MEMO_WITHOUT_LETTER = [
+  ['Send your counter-offer in writing. Use the negotiation letter generated by this tool as a starting point, edited in your own voice. Send it by email so there is a paper trail.', 'Send your counter-offer in writing, in your own voice. Send it by email so there is a paper trail.'],
+  ['using the letter and guidance above', 'using the guidance above']
+];
+const TERMS_WITHOUT_LETTER = [
+  ['severance estimates, negotiation letters, lawyer reports,', 'severance estimates, lawyer reports,'],
+  ['Any negotiation letters, demand letters, lawyer reports, or other documents generated by this tool', 'Any lawyer reports or other documents generated by this tool']
+];
+const swap = (text, pairs) => pairs.reduce((t, [from, to]) => t.split(from).join(to), text);
+
+// blocks: buildMemo(r), a list of { t, body }.
+export function liveMemo(blocks, letter = FEATURES.letter) {
+  return letter ? blocks : blocks.map((b) => ({ ...b, body: swap(b.body, MEMO_WITHOUT_LETTER) }));
+}
+export function liveTerms(terms, letter = FEATURES.letter) {
+  return letter ? terms : swap(terms, TERMS_WITHOUT_LETTER);
 }
 
 /* ── The letter: paragraphs and plain-English notes ─────────────────── */
