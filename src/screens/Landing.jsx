@@ -1,16 +1,60 @@
 /*
-  Landing. The markup and inline values are the design's reference component, unchanged; only the links are
-  wired to the app. The three "what you'll have" objects are an illustration and keep the design's sample numbers.
+  Landing. The markup and inline values are the design's reference component; the links are wired to the app,
+  the parachutes come from the shared drawing, and the letter is behind a switch (see LETTER_CARD below).
+  The three "what you'll have" objects are an illustration and keep the design's sample numbers.
 */
 import React from 'react';
 import './Landing.css';
+import AnalyticsNote from '../components/AnalyticsNote.jsx';
+import { FEATURES } from '../lib/features.js';
+import { ParachuteMark, ParachuteFigure, ParachuteMarker } from '../components/Parachute.jsx';
 
 // In-app links keep their <a> markup (so they look and focus exactly as designed) but change state instead of the address.
 const go = (fn) => (e) => { e.preventDefault(); fn(); };
 
+/*
+  The middle of the three "what you'll have" cards.
+  LETTER_CARD is the design's original and is shown when the letter is switched on (src/lib/features.js).
+  BENEFITS_CARD takes its place while the letter is off. It uses the same sample case as the other two cards.
+*/
+const LETTER_CARD = (
+<div style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "56px" }}>
+<div style={{ background: "#FFFFFF", color: "#12103A", borderRadius: "6px", padding: "30px 30px 0", height: "300px", overflow: "hidden", transform: "rotate(1.4deg)", boxShadow: "0 24px 60px rgba(10,8,60,.35)", fontSize: "14px", lineHeight: "1.6", WebkitMaskImage: "linear-gradient(#000 62%, transparent)", maskImage: "linear-gradient(#000 62%, transparent)" }}>
+<p style={{ margin: "0 0 12px" }}>Dear [Name],</p>
+<p style={{ margin: "0 0 12px" }}>I write in response to the separation package presented on [date]. I have reviewed the terms and obtained independent advice.</p>
+<p style={{ margin: "0 0 12px" }}>I will be direct: the current proposal does not reflect my common law entitlements, and I cannot execute a release on these terms.</p>
+<p style={{ margin: "0" }}>The offer of $36,923 (3.7 months) falls well below what courts in Ontario routinely award in comparable circumstances.</p>
+</div>
+<div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "0 6px" }}>
+<h3 style={{ margin: "0", fontFamily: "'Funnel Display', system-ui, sans-serif", fontSize: "26px", fontWeight: "650" }}>A letter you can send</h3>
+<p style={{ margin: "0", fontSize: "17px", lineHeight: "1.55", color: "rgba(247,246,255,.88)" }}>Written for your case, in the tone your offer calls for: firm when it’s low, measured when it’s close. Every paragraph comes with a plain-English note on what it does.</p>
+</div>
+</div>
+);
+
+const BENEFITS_CARD = (
+<div style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "56px" }}>
+<div style={{ background: "#FFFFFF", color: "#12103A", borderRadius: "20px", padding: "26px", transform: "rotate(1.4deg)", boxShadow: "0 24px 60px rgba(10,8,60,.35)", display: "flex", flexDirection: "column", gap: "16px" }}>
+<span style={{ fontFamily: "'Funnel Display', system-ui, sans-serif", fontSize: "20px", fontWeight: "650" }}>Your benefits</span>
+<div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}><span aria-hidden="true" style={{ flex: "0 0 auto", width: "10px", height: "10px", marginTop: "6px", borderRadius: "50%", background: "#FF4FA3" }}></span><div style={{ display: "flex", flexDirection: "column", gap: "2px" }}><span style={{ fontSize: "15px", fontWeight: "700" }}>Health and dental</span><span style={{ fontSize: "14px", lineHeight: "1.5", color: "#4A4775" }}>Usually ends on your last day. You often have 30 days to switch to a personal plan.</span></div></div>
+<div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}><span aria-hidden="true" style={{ flex: "0 0 auto", width: "10px", height: "10px", marginTop: "6px", borderRadius: "50%", background: "#2E3BFF" }}></span><div style={{ display: "flex", flexDirection: "column", gap: "2px" }}><span style={{ fontSize: "15px", fontWeight: "700" }}>Pension and RRSP match</span><span style={{ fontSize: "14px", lineHeight: "1.5", color: "#4A4775" }}>The match stops right away, but what’s vested is yours.</span></div></div>
+<div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}><span aria-hidden="true" style={{ flex: "0 0 auto", width: "10px", height: "10px", marginTop: "6px", borderRadius: "50%", background: "#B9A6FF" }}></span><div style={{ display: "flex", flexDirection: "column", gap: "2px" }}><span style={{ fontSize: "15px", fontWeight: "700" }}>Unused vacation</span><span style={{ fontSize: "14px", lineHeight: "1.5", color: "#4A4775" }}>6 days, $2,585. Paid out whatever you agree.</span></div></div>
+</div>
+<div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "0 6px" }}>
+<h3 style={{ margin: "0", fontFamily: "'Funnel Display', system-ui, sans-serif", fontSize: "26px", fontWeight: "650" }}>What happens to your benefits</h3>
+<p style={{ margin: "0", fontSize: "17px", lineHeight: "1.55", color: "rgba(247,246,255,.88)" }}>Health cover, pension, stock options and insurance each follow their own rules when a job ends, and some have short deadlines. You’ll see what usually happens to the ones you had.</p>
+</div>
+</div>
+);
+
+// The sentence under the headline.
+const HERO_LINE = FEATURES.letter
+  ? 'Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and drafts the letter that asks for it.'
+  : 'Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and how your offer measures up.';
+
 export default function Landing({ onStart, onGuides, onTerms }) {
   return (
-<div style={{ fontFamily: "'Funnel Sans', 'Avenir Next', system-ui, sans-serif", color: "#F7F6FF", background: "#0F0B3C", WebkitFontSmoothing: "antialiased" }}>
+<div data-clarity-unmask="true" style={{ fontFamily: "'Funnel Sans', 'Avenir Next', system-ui, sans-serif", color: "#F7F6FF", background: "#0F0B3C", WebkitFontSmoothing: "antialiased" }}>
 
 <section style={{ position: "relative", overflow: "hidden", minHeight: "900px" }}>
 <div aria-hidden="true" style={{ position: "absolute", inset: "0", display: "flex", flexDirection: "column" }}>
@@ -25,7 +69,7 @@ export default function Landing({ onStart, onGuides, onTerms }) {
 
 <header style={{ position: "relative", maxWidth: "1280px", margin: "0 auto", padding: "28px 32px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "24px", flexWrap: "wrap" }}>
 <a href="#top" style={{ display: "flex", alignItems: "center", gap: "10px", padding: "7px 0", margin: "-7px 0", textDecoration: "none", color: "#F7F6FF" }}>
-<svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="lgA"><path d="M2 18 C2 8 10 2 20 2 C30 2 38 8 38 18 Q33.5 15 29 18 Q24.5 15 20 18 Q15.5 15 11 18 Q6.5 15 2 18Z"></path></clipPath></defs><g clipPath="url(#lgA)"><polygon points="20,-12 0,20 11,20" fill="#FF4FA3"></polygon><polygon points="20,-12 11,20 20,20" fill="#F7F6FF"></polygon><polygon points="20,-12 20,20 29,20" fill="#C6F432"></polygon><polygon points="20,-12 29,20 40,20" fill="#B9A6FF"></polygon></g><path d="M2 18 L20 33 L38 18 M11 18 L20 33 L29 18" stroke="#F7F6FF" strokeWidth="1.2" fill="none" opacity=".65"></path><circle cx="20" cy="35" r="3" fill="#F7F6FF"></circle></svg>
+<ParachuteMark size={30} />
 <span style={{ fontFamily: "'Funnel Display', system-ui, sans-serif", fontSize: "22px", fontWeight: "650", letterSpacing: "-0.01em" }}>Parachute</span>
 </a>
 <nav aria-label="Main" style={{ display: "flex", alignItems: "center", gap: "28px", flexWrap: "wrap", fontSize: "16px" }}>
@@ -37,7 +81,7 @@ export default function Landing({ onStart, onGuides, onTerms }) {
 <div id="top" style={{ position: "relative", maxWidth: "1280px", margin: "0 auto", padding: "40px 32px 120px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "48px" }}>
 <div style={{ flex: "1 1 560px", minWidth: "0", display: "flex", flexDirection: "column", gap: "28px" }}>
 <h1 className="ph-rise" style={{ '--d': "120ms", '--rise': "16px", margin: "0", fontFamily: "'Funnel Display', system-ui, sans-serif", fontWeight: "700", fontSize: "clamp(44px, 6.4vw, 92px)", lineHeight: "0.98", letterSpacing: "-0.025em", textWrap: "balance" }}>Before you sign anything, find out what you’re owed.</h1>
-<p className="ph-rise" style={{ '--d': "200ms", '--rise': "10px", margin: "0", fontSize: "21px", lineHeight: "1.5", color: "rgba(247,246,255,.84)", maxWidth: "34em", textWrap: "pretty" }}>Answer a few questions about your job and how it ended. Parachute works out the legal minimum for your province, what a court would likely award, and drafts the letter that asks for it.</p>
+<p className="ph-rise" style={{ '--d': "200ms", '--rise': "10px", margin: "0", fontSize: "21px", lineHeight: "1.5", color: "rgba(247,246,255,.84)", maxWidth: "34em", textWrap: "pretty" }}>{HERO_LINE}</p>
 <div className="ph-rise" style={{ '--d': "260ms", '--rise': "6px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 28px" }}>
 <a href="#start" onClick={go(() => onStart('employee'))} className="ph-btn ph-paper" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "60px", padding: "0 32px", borderRadius: "999px", background: "#F7F6FF", color: "#12103A", fontSize: "18px", fontWeight: "650", textDecoration: "none" }}>Work out what I’m owed</a>
 <a href="#employer" onClick={go(() => onStart('employer'))} className="ph-u" style={{ fontSize: "17px", color: "#F7F6FF", textDecoration: "underline", textDecorationColor: "rgba(247,246,255,.35)", textUnderlineOffset: "6px" }}>I’m the one letting someone go</a>
@@ -50,31 +94,7 @@ export default function Landing({ onStart, onGuides, onTerms }) {
 
 <div style={{ flex: "1 1 420px", minWidth: "0", display: "flex", justifyContent: "center" }}>
 <div className="ph-drop" style={{ width: "min(500px, 100%)" }}>
-<svg className="ph-sway" viewBox="-20 -20 440 460" style={{ display: "block", width: "100%", height: "auto", overflow: "visible" }} role="img" aria-label="A striped parachute in pink, white, lilac, ice blue and lime, carrying a small figure">
-<defs>
-<clipPath id="domeA"><path d="M0 130 C0 52 88 0 200 0 C312 0 400 52 400 130 Q375 112 350 130 Q325 112 300 130 Q275 112 250 130 Q225 112 200 130 Q175 112 150 130 Q125 112 100 130 Q75 112 50 130 Q25 112 0 130Z"></path></clipPath>
-<radialGradient id="shadeA" cx="34%" cy="18%" r="85%"><stop offset="0" stopColor="#FFFFFF" stopOpacity=".38"></stop><stop offset=".55" stopColor="#FFFFFF" stopOpacity="0"></stop><stop offset="1" stopColor="#0F0B3C" stopOpacity=".32"></stop></radialGradient>
-</defs>
-<g stroke="#F7F6FF" strokeWidth="1.4" opacity=".7">
-<line x1="0" y1="130" x2="191" y2="338"></line><line x1="50" y1="130" x2="191" y2="338"></line><line x1="100" y1="130" x2="192" y2="338"></line><line x1="150" y1="130" x2="193" y2="338"></line><line x1="250" y1="130" x2="207" y2="338"></line><line x1="300" y1="130" x2="208" y2="338"></line><line x1="350" y1="130" x2="209" y2="338"></line><line x1="400" y1="130" x2="209" y2="338"></line>
-</g>
-<g clipPath="url(#domeA)">
-<polygon points="200,-90 0,140 50,140" fill="#FF4FA3"></polygon>
-<polygon points="200,-90 50,140 100,140" fill="#F7F6FF"></polygon>
-<polygon points="200,-90 100,140 150,140" fill="#B9A6FF"></polygon>
-<polygon points="200,-90 150,140 200,140" fill="#8FE3FF"></polygon>
-<polygon points="200,-90 200,140 250,140" fill="#C6F432"></polygon>
-<polygon points="200,-90 250,140 300,140" fill="#FF4FA3"></polygon>
-<polygon points="200,-90 300,140 350,140" fill="#F7F6FF"></polygon>
-<polygon points="200,-90 350,140 400,140" fill="#B9A6FF"></polygon>
-<rect x="-10" y="-10" width="420" height="160" fill="url(#shadeA)"></rect>
-</g>
-<path d="M0 130 Q25 112 50 130 Q75 112 100 130 Q125 112 150 130 Q175 112 200 130 Q225 112 250 130 Q275 112 300 130 Q325 112 350 130 Q375 112 400 130" fill="none" stroke="#0F0B3C" strokeOpacity=".18" strokeWidth="2"></path>
-<path d="M188 352 L176 330 M212 352 L224 330" stroke="#F7F6FF" strokeWidth="5" strokeLinecap="round"></path>
-<circle cx="200" cy="334" r="11" fill="#F7F6FF"></circle>
-<rect x="187" y="347" width="26" height="42" rx="13" fill="#FF4FA3"></rect>
-<path d="M195 386 L189 414 M205 386 L212 413" stroke="#F7F6FF" strokeWidth="5" strokeLinecap="round"></path>
-</svg>
+<ParachuteFigure className="ph-sway" ink="#F7F6FF" shade label="A striped parachute in pink, white, lilac, ice blue and lime, carrying a small figure" style={{ display: "block", width: "100%", height: "auto" }} />
 </div>
 </div>
 </div>
@@ -99,8 +119,8 @@ export default function Landing({ onStart, onGuides, onTerms }) {
 <div style={{ position: "absolute", left: "0", right: "0", top: "30px", height: "12px", borderRadius: "999px", background: "#E3E1FF" }}></div>
 <div style={{ position: "absolute", left: "45%", right: "6%", top: "30px", height: "12px", borderRadius: "999px", background: "#2E3BFF" }}></div>
 <div style={{ position: "absolute", left: "29%", top: "24px", width: "3px", height: "24px", borderRadius: "2px", background: "#12103A" }}></div>
-<div style={{ position: "absolute", left: "calc(34% - 14px)", top: "0", width: "28px" }}>
-<svg viewBox="0 0 28 30" width="28" height="30" aria-hidden="true"><path d="M1 11 C1 4 7 1 14 1 C21 1 27 4 27 11 Z" fill="#FF4FA3"></path><path d="M1 11 L14 26 L27 11 M9 11 L14 26 L19 11" stroke="#12103A" strokeWidth="1" fill="none" opacity=".6"></path><circle cx="14" cy="27" r="3" fill="#12103A"></circle></svg>
+<div style={{ position: "absolute", left: "calc(34% - 14px)", top: "-3px", width: "28px" }}>
+<ParachuteMarker width={28} />
 </div>
 </div>
 <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", fontSize: "14px", color: "#4A4775" }}>
@@ -114,18 +134,7 @@ export default function Landing({ onStart, onGuides, onTerms }) {
 </div>
 </div>
 
-<div style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "56px" }}>
-<div style={{ background: "#FFFFFF", color: "#12103A", borderRadius: "6px", padding: "30px 30px 0", height: "300px", overflow: "hidden", transform: "rotate(1.4deg)", boxShadow: "0 24px 60px rgba(10,8,60,.35)", fontSize: "14px", lineHeight: "1.6", WebkitMaskImage: "linear-gradient(#000 62%, transparent)", maskImage: "linear-gradient(#000 62%, transparent)" }}>
-<p style={{ margin: "0 0 12px" }}>Dear [Name],</p>
-<p style={{ margin: "0 0 12px" }}>I write in response to the separation package presented on [date]. I have reviewed the terms and obtained independent advice.</p>
-<p style={{ margin: "0 0 12px" }}>I will be direct: the current proposal does not reflect my common law entitlements, and I cannot execute a release on these terms.</p>
-<p style={{ margin: "0" }}>The offer of $36,923 (3.7 months) falls well below what courts in Ontario routinely award in comparable circumstances.</p>
-</div>
-<div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "0 6px" }}>
-<h3 style={{ margin: "0", fontFamily: "'Funnel Display', system-ui, sans-serif", fontSize: "26px", fontWeight: "650" }}>A letter you can send</h3>
-<p style={{ margin: "0", fontSize: "17px", lineHeight: "1.55", color: "rgba(247,246,255,.88)" }}>Written for your case, in the tone your offer calls for: firm when it’s low, measured when it’s close. Every paragraph comes with a plain-English note on what it does.</p>
-</div>
-</div>
+{FEATURES.letter ? LETTER_CARD : BENEFITS_CARD}
 
 <div style={{ display: "flex", flexDirection: "column", gap: "22px", paddingTop: "16px" }}>
 <div style={{ background: "#CFEAFF", color: "#12103A", borderRadius: "14px", padding: "26px", transform: "rotate(-1.2deg)", boxShadow: "0 24px 60px rgba(10,8,60,.35)", display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -237,7 +246,10 @@ export default function Landing({ onStart, onGuides, onTerms }) {
 </svg>
 </div>
 <footer style={{ maxWidth: "1280px", margin: "0 auto", padding: "32px 32px 56px", borderTop: "2px solid rgba(18,16,58,.16)", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "16px 40px", fontSize: "14px", lineHeight: "1.55" }}>
-<p style={{ margin: "0", maxWidth: "46em" }}>Parachute gives general information about Canadian employment law. It isn’t legal advice and doesn’t make you anyone’s client. For decisions about your own case, speak to an employment lawyer licensed where you worked.</p>
+<div style={{ flex: "1 1 420px", minWidth: "0", maxWidth: "46em", display: "flex", flexDirection: "column", gap: "10px" }}>
+<p style={{ margin: "0" }}>Parachute gives general information about Canadian employment law. It isn’t legal advice and doesn’t make you anyone’s client. For decisions about your own case, speak to an employment lawyer licensed where you worked.</p>
+<AnalyticsNote />
+</div>
 <nav aria-label="Footer" style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}><a href="#terms" onClick={go(onTerms)} style={{ color: "#12103A" }}>Terms of use</a><a href="#guides" onClick={go(onGuides)} style={{ color: "#12103A" }}>Province guides</a>{/* DECISION D8: no "Privacy" link until there is a privacy page; the terms cover data and privacy. */}</nav>
 </footer>
 </section>

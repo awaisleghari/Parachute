@@ -2,8 +2,9 @@
 // Adapted from the design handoff's tools/test-presentation.mjs to import the logic modules directly.
 // Usage: node scripts/test-presentation.mjs
 import { calc } from '../src/logic/calc.js';
-import { buildEmail, buildLawyerReport } from '../src/logic/documents.js';
-import { REASONS } from '../src/logic/data.js';
+import { buildEmail, buildLawyerReport, buildMemo } from '../src/logic/documents.js';
+import { REASONS, TERMS } from '../src/logic/data.js';
+import { FEATURES } from '../src/lib/features.js';
 import * as P from '../src/lib/presentation.js';
 
 let fails = 0;
@@ -35,6 +36,9 @@ eq('step 2 body', P.nextSteps(r, email, {})[1].body, 'Your letter asks for 7.6 m
 eq('tenure label', [P.tenureLabel(88), P.tenureLabel(11), P.tenureLabel(36), P.tenureLabel(0)], ['7 years, 4 months', '11 months', '3 years', 'Under a month']);
 
 // Every tier: every paragraph gets a note except the salutation.
+// With the letter switched on, the verdict keeps its original wording.
+eq('verdict mentions the letter when it is on', /your letter/i.test(P.verdict(calc({ ...base, hasOffer: false }), ctx, true).body), true);
+
 const tiers = [
   ['belowMinimum', { offFmt: 'amt', offAmt: '20000' }],
   ['belowRange', {}],
@@ -64,5 +68,25 @@ for (const [name, over] of tiers) {
   for (const sec of secs) for (const rw of sec.rows || []) if (!text.includes(squash(rw.value)) && rw.label !== 'Unjust dismissal' && rw.label !== 'Action') missing.push(sec.title + ' / ' + rw.label + ': ' + rw.value);
   eq('brief rows match the report text: ' + name, missing, []);
 }
+
+/* ── The letter switched off (src/lib/features.js) ── */
+// Nothing the results screen says may point at a letter Parachute would draft.
+const drafted = /your letter|the letter|negotiation letter|demand letter|letter generated/i;
+const cases = [...tiers, ['signed release', { signedRelease: true }], ['no deadline', { deadline: false, deadlineDays: '' }], ['long deadline', { deadlineDays: '21' }], ['for cause', { reason: 'fc' }]];
+for (const [name, over] of cases) {
+  const rr = calc({ ...base, ...over });
+  const v = P.verdict(rr, ctx, false);
+  const steps = P.nextSteps(rr, null, null);
+  const memo = P.liveMemo(buildMemo(rr), false);
+  const said = [v.headline, v.body, ...steps.flatMap((x) => [x.title, x.body]), ...memo.map((b) => b.body)].filter((t) => drafted.test(t));
+  eq('letter off, nothing mentions it: ' + name, said, []);
+  eq('letter off, three steps: ' + name, steps.every((x) => x.title && x.body) && steps.length, 3);
+  eq('letter on, memo untouched: ' + name, P.liveMemo(buildMemo(rr), true), buildMemo(rr));
+}
+eq('letter off, terms do not mention letters', /letter/i.test(P.liveTerms(TERMS, false)), false);
+eq('letter off, terms keep all ten sections', P.liveTerms(TERMS, false).split('\n\n').length, TERMS.split('\n\n').length);
+eq('letter on, terms untouched', P.liveTerms(TERMS, true), TERMS);
+eq('the switch is a plain true or false', typeof FEATURES.letter, 'boolean');
+console.log('letter is switched ' + (FEATURES.letter ? 'ON' : 'OFF'));
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exit(fails ? 1 : 0);

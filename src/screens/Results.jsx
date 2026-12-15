@@ -4,14 +4,21 @@
 */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './Results.css';
+import AnalyticsNote from '../components/AnalyticsNote.jsx';
 import { BENS } from '../logic/data.js';
 import { buildEmail, buildMemo } from '../logic/documents.js';
-import { money, tenureFromD, tenureLabel, placeContext, PLACES, heroLine, verdict, chartScale, whatIfVerdict, whatIfLabel, nextSteps } from '../lib/presentation.js';
+import { money, tenureFromD, tenureLabel, placeContext, PLACES, heroLine, verdict, chartScale, whatIfVerdict, whatIfLabel, nextSteps, liveMemo } from '../lib/presentation.js';
 import { trk, copyText, savePdf, lawyerRoi } from '../lib/actions.js';
+import { FEATURES } from '../lib/features.js';
 import { ROLE_SHORT } from './Intake.jsx';
 import { BriefDoc, reportText, BRIEF_PDF } from './Brief.jsx';
+import { ParachuteMark, ParachuteMarker } from '../components/Parachute.jsx';
 
 const DISPLAY = "'Funnel Display', system-ui, sans-serif";
+// The optional-details band and the closing disclaimer are worded differently while the letter is switched off.
+const EXTRAS = FEATURES.letter
+  ? { title: 'Make your letter stronger', body: 'Optional. These don’t change the court estimate, but each one adds a line to what you ask for.' }
+  : { title: 'Add the details', body: 'Optional. These don’t change the court estimate, but they fill in your benefits notes, the strategy memo and the brief for your lawyer.' };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const months = (m) => (m === 1 ? '1 month' : m + ' months');
 
@@ -62,7 +69,8 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
   const pdfRef = useRef(null);
   const timer = useRef(null);
 
-  const email = useMemo(() => buildEmail(r), [r]);
+  // The letter is only drafted while it is offered. Without it, nextSteps() words step 2 on its own.
+  const email = useMemo(() => (FEATURES.letter ? buildEmail(r) : null), [r]);
   const roi = useMemo(() => lawyerRoi(r), [r]);
   const tenure = tenureFromD(d);
   const ctx = { ...placeContext(d.province), jobTitle: d.jobTitle, tenureMonths: tenure, age: r.age };
@@ -155,15 +163,26 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
   const flash = (key) => { setCopied(key); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(null), 1600); };
   const report = () => reportText(r, ui.briefName, ui.briefEmployer);
   const copyReport = async () => { if (await copyText(report(), 'lawyer_report')) flash('report'); };
-  const memoBlocks = useMemo(() => (memo ? buildMemo(r) : []), [memo, r]);
+  const memoBlocks = useMemo(() => (memo ? liveMemo(buildMemo(r)) : []), [memo, r]);
   const copyMemo = async () => {
     // The same plain-text layout the old results page copied.
-    const text = buildMemo(r).map((b) => b.t.toUpperCase() + '\n\n' + b.body).join('\n\n' + '─'.repeat(40) + '\n\n');
+    const text = liveMemo(buildMemo(r)).map((b) => b.t.toUpperCase() + '\n\n' + b.body).join('\n\n' + '─'.repeat(40) + '\n\n');
     if (await copyText(text, 'strategy_memo')) flash('memo');
   };
   const toggleMemo = () => { if (!memo) trk('memo_viewed', { mode: 'employee' }); setMemo(!memo); };
   const briefPdf = async () => { if (busy) return; setBusy(true); await savePdf(pdfRef.current, 'parachute-lawyer-brief.pdf', BRIEF_PDF); setBusy(false); };
   const feedback = (value) => { setFb(value); trk('feedback', { value }); };
+
+  // Step 2's button while the letter is off: open the Strategy tab and bring it into view.
+  const showStrategy = () => {
+    setTab('strategy');
+    const el = tabsRef.current;
+    if (!el) return;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    const btn = el.querySelector('#tab-strategy');
+    if (btn) btn.focus({ preventScroll: true });
+  };
 
   const onTabKey = (e) => {
     const i = TABS.findIndex((t) => t[0] === tab);
@@ -179,7 +198,8 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
     if (btn) btn.focus();
   };
 
-  /* "Make your letter stronger" edits the same answers the intake holds; calc(d) re-runs on every change. */
+  /* The optional-details band ("Make your letter stronger", or "Add the details" while the letter is off)
+     edits the same answers the intake holds; calc(d) re-runs on every change. */
   const bens = d.bens || [];
   const toggleBen = (id) => patch({ bens: BENS.map((b) => b.id).filter((b) => (b === id ? !bens.includes(id) : bens.includes(b))) });
   const vac = parseInt(d.vacDays, 10) || 0;
@@ -204,7 +224,7 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
       <section className="pr-sky" style={{ background: '#CFEAFF' }}>
         <header style={{ maxWidth: '1280px', margin: '0 auto', padding: '24px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
           <a href="#home" onClick={(e) => { e.preventDefault(); onLogo(); }} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 0', margin: '-8px 0', textDecoration: 'none' }}>
-            <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="lgR"><path d="M2 18 C2 8 10 2 20 2 C30 2 38 8 38 18 Q33.5 15 29 18 Q24.5 15 20 18 Q15.5 15 11 18 Q6.5 15 2 18Z"></path></clipPath></defs><g clipPath="url(#lgR)"><polygon points="20,-12 0,20 11,20" fill="#FF4FA3"></polygon><polygon points="20,-12 11,20 20,20" fill="#FFFFFF"></polygon><polygon points="20,-12 20,20 29,20" fill="#C6F432"></polygon><polygon points="20,-12 29,20 40,20" fill="#B9A6FF"></polygon></g><path d="M2 18 L20 33 L38 18 M11 18 L20 33 L29 18" stroke="#12103A" strokeWidth="1.2" fill="none" opacity=".55"></path><circle cx="20" cy="35" r="3" fill="#12103A"></circle></svg>
+            <ParachuteMark size={28} />
             <span style={{ fontFamily: DISPLAY, fontSize: '21px', fontWeight: '650' }}>Parachute</span>
           </a>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -231,12 +251,7 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
             {hasOffer && (
               <div className="pr-drop" style={{ position: 'absolute', left: cs.offer + '%', bottom: '0', width: '160px', marginLeft: '-80px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
                 <span style={{ fontSize: '15px', fontWeight: '700', color: '#B0125E', whiteSpace: 'nowrap', ...shift(offerShift) }}>{offerText}</span>
-                <svg width="64" height="76" viewBox="0 0 64 76" aria-hidden="true">
-                  <defs><clipPath id="mk"><path d="M2 26 C2 10 15 2 32 2 C49 2 62 10 62 26 Q56 22 50 26 Q44 22 38 26 Q32 22 26 26 Q20 22 14 26 Q8 22 2 26Z"></path></clipPath></defs>
-                  <g clipPath="url(#mk)"><polygon points="32,-20 0,30 14,30" fill="#FF4FA3"></polygon><polygon points="32,-20 14,30 26,30" fill="#FFFFFF"></polygon><polygon points="32,-20 26,30 38,30" fill="#FF4FA3"></polygon><polygon points="32,-20 38,30 50,30" fill="#FFFFFF"></polygon><polygon points="32,-20 50,30 64,30" fill="#FF4FA3"></polygon></g>
-                  <path d="M2 26 L31 64 M14 26 L31 64 M50 26 L33 64 M62 26 L33 64" stroke="#12103A" strokeWidth="1.2" opacity=".6"></path>
-                  <circle cx="32" cy="68" r="7" fill="#FF4FA3" stroke="#12103A" strokeWidth="2"></circle>
-                </svg>
+                <ParachuteMarker width={64} />
               </div>
             )}
             <div className="pr-fade pr-wide" style={{ '--d': '300ms', position: 'absolute', left: cs.midpoint + '%', bottom: midRaised ? '112px' : '44px', width: '180px', marginLeft: '-90px', textAlign: 'center', fontSize: '15px', fontWeight: '650', color: '#1D27B8', whiteSpace: 'nowrap', ...shift(midShift) }}>{midText}</div>
@@ -297,8 +312,10 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
               <h3 style={{ margin: '0', fontSize: '22px', fontWeight: '700' }}>{s.title}</h3>
               {/* DECISION D2: "Many offer a free first call" stays in step 3 (the sentence comes from nextSteps). */}
               <p style={{ margin: '0', fontSize: '17px', lineHeight: '1.55', color: '#26235A' }}>{s.body}</p>
-              {i === 1 && <a href="#letter" onClick={(e) => { e.preventDefault(); onLetter(); }} className="pr-btn pr-ink" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: '48px', padding: '0 22px', borderRadius: '999px', background: '#12103A', color: '#F7F6FF', fontSize: '16px', fontWeight: '650', textDecoration: 'none' }}>Read your letter</a>}
-              {i === 2 && <a href="#brief" onClick={(e) => { e.preventDefault(); onBrief(); }} className="pr-btn pr-ghost" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: '48px', padding: '0 22px', borderRadius: '999px', background: '#ECEBFB', color: '#12103A', fontSize: '16px', fontWeight: '650', textDecoration: 'none' }}>Open the lawyer brief</a>}
+              {i === 1 && !FEATURES.letter && <a href="#strategy" onClick={(e) => { e.preventDefault(); showStrategy(); }} className="pr-btn pr-ghost" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: '48px', padding: '0 22px', borderRadius: '999px', background: '#ECEBFB', color: '#12103A', fontSize: '16px', fontWeight: '650', textDecoration: 'none' }}>See the strategy notes</a>}
+              {i === 1 && FEATURES.letter && <a href="#letter" onClick={(e) => { e.preventDefault(); onLetter(); }} className="pr-btn pr-ink" style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: '48px', padding: '0 22px', borderRadius: '999px', background: '#12103A', color: '#F7F6FF', fontSize: '16px', fontWeight: '650', textDecoration: 'none' }}>Read your letter</a>}
+              {/* With the letter off, the brief is the main thing to do next, so it takes the solid button. */}
+              {i === 2 && <a href="#brief" onClick={(e) => { e.preventDefault(); onBrief(); }} className={FEATURES.letter ? 'pr-btn pr-ghost' : 'pr-btn pr-ink'} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: '48px', padding: '0 22px', borderRadius: '999px', background: FEATURES.letter ? '#ECEBFB' : '#12103A', color: FEATURES.letter ? '#12103A' : '#F7F6FF', fontSize: '16px', fontWeight: '650', textDecoration: 'none' }}>Open the lawyer brief</a>}
             </li>
           ))}
         </ol>
@@ -399,7 +416,7 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
             ))}
             {selBens.length === 0 && (
               <div style={{ padding: '28px', borderRadius: '28px', background: '#FFFFFF' }}>
-                <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.55', color: '#3B3870' }}>Pick the benefits you had under “Make your letter stronger” and they’ll show here.</p>
+                <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.55', color: '#3B3870' }}>Pick the benefits you had under “{EXTRAS.title}” and they’ll show here.</p>
               </div>
             )}
           </div>
@@ -409,8 +426,8 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
       <section style={{ maxWidth: '1280px', margin: '0 auto', padding: '72px 32px 24px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '32px 56px', padding: '36px', borderRadius: '32px', background: '#ECEBFB' }}>
           <div style={{ flex: '1 1 360px', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h2 style={{ margin: '0', fontFamily: DISPLAY, fontSize: '34px', fontWeight: '700', letterSpacing: '-0.02em', lineHeight: '1.05' }}>Make your letter stronger</h2>
-            <p style={{ margin: '0', fontSize: '17px', lineHeight: '1.55', color: '#26235A' }}>Optional. These don’t change the court estimate, but each one adds a line to what you ask for.</p>
+            <h2 style={{ margin: '0', fontFamily: DISPLAY, fontSize: '34px', fontWeight: '700', letterSpacing: '-0.02em', lineHeight: '1.05' }}>{EXTRAS.title}</h2>
+            <p style={{ margin: '0', fontSize: '17px', lineHeight: '1.55', color: '#26235A' }}>{EXTRAS.body}</p>
           </div>
           <div style={{ flex: '2 1 520px', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '22px' }}>
             <div role="group" aria-labelledby="benq" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -438,8 +455,11 @@ export default function Results({ r, d, patch, ui, onLogo, onReset, onPdf, onLet
             ? <div style={{ display: 'flex', gap: '8px' }}><button type="button" className="pr-btn pr-ghost" onClick={() => feedback('yes')} style={{ minHeight: '44px', padding: '0 18px', border: '0', borderRadius: '999px', background: '#ECEBFB', font: 'inherit', fontSize: '15px', cursor: 'pointer' }}>Yes, it helped</button><button type="button" className="pr-btn pr-ghost" onClick={() => feedback('no')} style={{ minHeight: '44px', padding: '0 18px', border: '0', borderRadius: '999px', background: '#ECEBFB', font: 'inherit', fontSize: '15px', cursor: 'pointer' }}>Not really</button></div>
             : <p role="status" style={{ display: 'flex', alignItems: 'center', minHeight: '44px', margin: '0', fontSize: '15px', color: '#3B3870' }}>Thanks for the feedback.</p>}
         </div>
-        {/* DECISION D9: the repo's full results disclaimer, word for word. DECISION D14: no "Copy summary". */}
-        <p style={{ flex: '1 1 420px', minWidth: '0', margin: '0', fontSize: '14px', lineHeight: '1.6', color: '#3B3870' }}>This analysis is for informational purposes only. It does not constitute legal advice, a legal opinion, or a recommendation, and does not create a solicitor-client relationship. All estimates, calculations, letters, and reports are provided "as is" without warranty of any kind. Information may be inaccurate, incomplete, or not current. You accepted the full Terms of Use before using this tool. Consult a qualified employment lawyer licensed in your jurisdiction before making any decisions.</p>
+        {/* DECISION D9: the repo's full results disclaimer, word for word (it drops the word "letters" while the letter is switched off). DECISION D14: no "Copy summary". */}
+        <div style={{ flex: '1 1 420px', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '14px', lineHeight: '1.6', color: '#3B3870' }}>
+          <p style={{ margin: '0' }}>This analysis is for informational purposes only. It does not constitute legal advice, a legal opinion, or a recommendation, and does not create a solicitor-client relationship. All estimates, calculations, {FEATURES.letter ? 'letters, ' : ''}and reports are provided "as is" without warranty of any kind. Information may be inaccurate, incomplete, or not current. You accepted the full Terms of Use before using this tool. Consult a qualified employment lawyer licensed in your jurisdiction before making any decisions.</p>
+          <AnalyticsNote />
+        </div>
       </footer>
 
       <div className="pdf-src" aria-hidden="true" inert=""><BriefDoc pdf innerRef={pdfRef} r={r} name={ui.briefName} employer={ui.briefEmployer} have={ui.briefHave} /></div>
